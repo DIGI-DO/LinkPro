@@ -1,0 +1,228 @@
+
+<h2 class="sr-only">Mockup de la fiche prestataire Link Pro — carte de visite digitale avec contacts, infos et avis</h2>
+<style>
+  * { box-sizing: border-box; }
+  .lp-page { background: var(--color-background-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+  .lp-nav { background: #1A1A2E; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; }
+  .lp-logo { font-size: 14px; font-weight: 500; color: white; }
+  .lp-logo span { color: #E8622A; }
+  .lp-breadcrumb { font-size: 12px; color: rgba(255,255,255,0.4); display: flex; align-items: center; gap: 6px; }
+  .lp-breadcrumb a { color: rgba(255,255,255,0.5); cursor: pointer; }
+  .lp-breadcrumb i { font-size: 11px; }
+  .lp-hero { background: #1A1A2E; padding: 20px; display: flex; gap: 16px; align-items: flex-start; }
+  .lp-avatar-lg { width: 72px; height: 72px; border-radius: 50%; background: #FAECE7; color: #993C1D; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 500; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.1); }
+  .lp-hero-info { flex: 1; }
+  .lp-badge-top { background: #E8622A; color: white; font-size: 10px; padding: 2px 7px; border-radius: 3px; display: inline-block; margin-bottom: 6px; }
+  .lp-hero-name { font-size: 18px; font-weight: 500; color: white; margin: 0 0 3px; }
+  .lp-hero-metier { font-size: 13px; color: rgba(255,255,255,0.6); margin: 0 0 8px; }
+  .lp-hero-meta { display: flex; gap: 14px; flex-wrap: wrap; }
+  .lp-meta-item { display: flex; align-items: center; gap: 4px; font-size: 12px; color: rgba(255,255,255,0.5); }
+  .lp-meta-item i { font-size: 13px; }
+  .lp-meta-item.stars { color: #E8622A; }
+  .lp-body { display: grid; grid-template-columns: 1fr 220px; gap: 0; }
+  .lp-main { padding: 16px; }
+  .lp-section { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px 16px; margin-bottom: 12px; }
+  .lp-section-title { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 1px; margin: 0 0 10px; }
+  .lp-desc { font-size: 13px; color: var(--color-text-primary); line-height: 1.6; margin: 0; }
+  .lp-services { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lp-service-tag { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: 20px; padding: 4px 10px; font-size: 12px; color: var(--color-text-secondary); }
+  .lp-avis-list { display: flex; flex-direction: column; gap: 10px; }
+  .lp-avis { padding-bottom: 10px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .lp-avis:last-child { border-bottom: none; padding-bottom: 0; }
+  .lp-avis-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .lp-avis-author { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+  .lp-avis-stars { font-size: 12px; color: #E8622A; }
+  .lp-avis-date { font-size: 11px; color: var(--color-text-secondary); }
+  .lp-avis-text { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; margin: 0; }
+  .lp-sidebar { padding: 16px; background: var(--color-background-tertiary); }
+  .lp-contact-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px; margin-bottom: 12px; }
+  .lp-contact-title { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 1px; margin: 0 0 12px; }
+  .lp-contact-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .lp-contact-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .lp-contact-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .lp-contact-label { font-size: 11px; color: var(--color-text-secondary); margin: 0; }
+  .lp-contact-val { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin: 0; }
+  .lp-cta-whatsapp { width: 100%; background: #25D366; color: white; border: none; border-radius: var(--border-radius-md); padding: 10px; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 8px; }
+  .lp-cta-call { width: 100%; background: var(--color-background-primary); color: var(--color-text-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 10px; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .lp-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .lp-stat { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px; text-align: center; }
+  .lp-stat-val { font-size: 18px; font-weight: 500; color: var(--color-text-primary); display: block; }
+  .lp-stat-lbl { font-size: 11px; color: var(--color-text-secondary); }
+  .lp-social { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px; }
+  .lp-social-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; color: var(--color-text-primary); }
+  .lp-social-row i { font-size: 16px; color: var(--color-text-secondary); }
+  .lp-social-row a { color: var(--color-text-info); font-size: 12px; text-decoration: none; }
+  .lp-map-placeholder { background: var(--color-background-secondary); border-radius: var(--border-radius-md); height: 90px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 4px; margin-top: 10px; border: 0.5px solid var(--color-border-tertiary); }
+  .lp-map-placeholder i { font-size: 20px; color: var(--color-text-secondary); }
+  .lp-map-placeholder span { font-size: 11px; color: var(--color-text-secondary); }
+  .lp-note-bar { margin-bottom: 10px; }
+  .lp-note-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .lp-note-label { font-size: 11px; color: var(--color-text-secondary); min-width: 16px; text-align: right; }
+  .lp-note-track { flex: 1; height: 4px; background: var(--color-border-tertiary); border-radius: 2px; }
+  .lp-note-fill { height: 4px; border-radius: 2px; background: #E8622A; }
+  .lp-note-count { font-size: 11px; color: var(--color-text-secondary); min-width: 20px; }
+  .lp-overall { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .lp-overall-num { font-size: 32px; font-weight: 500; color: var(--color-text-primary); }
+  .lp-overall-stars { font-size: 16px; color: #E8622A; margin-bottom: 2px; }
+  .lp-overall-count { font-size: 12px; color: var(--color-text-secondary); }
+</style>
+
+<div class="lp-page">
+
+  <nav class="lp-nav">
+    <div class="lp-logo">Link<span>Pro</span> <span style="font-size:10px;color:rgba(255,255,255,0.3);font-weight:400">by DIGI&DO</span></div>
+    <div class="lp-breadcrumb">
+      <a>Accueil</a>
+      <i class="ti ti-chevron-right" aria-hidden="true"></i>
+      <a>Beauté & bien-être</a>
+      <i class="ti ti-chevron-right" aria-hidden="true"></i>
+      <span style="color:rgba(255,255,255,0.7)">Aminata Fall</span>
+    </div>
+  </nav>
+
+  <div class="lp-hero">
+    <div class="lp-avatar-lg">AF</div>
+    <div class="lp-hero-info">
+      <span class="lp-badge-top">En vedette</span>
+      <p class="lp-hero-name">Aminata Fall</p>
+      <p class="lp-hero-metier">Coiffeuse & esthéticienne · Médina, Dakar</p>
+      <div class="lp-hero-meta">
+        <div class="lp-meta-item stars"><i class="ti ti-star" aria-hidden="true"></i> 4.9 · 38 avis</div>
+        <div class="lp-meta-item"><i class="ti ti-map-pin" aria-hidden="true"></i> Médina</div>
+        <div class="lp-meta-item"><i class="ti ti-clock" aria-hidden="true"></i> Répond en &lt; 1h</div>
+        <div class="lp-meta-item"><i class="ti ti-circle-check" aria-hidden="true"></i> Profil vérifié</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp-body">
+
+    <div class="lp-main">
+
+      <div class="lp-section">
+        <p class="lp-section-title">À propos</p>
+        <p class="lp-desc">Coiffeuse professionnelle avec plus de 8 ans d'expérience, je propose des services de coiffure, soin capillaire, tresses, maquillage et épilation à domicile ou en salon. Je me déplace dans tout Dakar pour les clientes qui le souhaitent.</p>
+      </div>
+
+      <div class="lp-section">
+        <p class="lp-section-title">Services proposés</p>
+        <div class="lp-services">
+          <span class="lp-service-tag">Coiffure</span>
+          <span class="lp-service-tag">Tresses</span>
+          <span class="lp-service-tag">Maquillage</span>
+          <span class="lp-service-tag">Soin capillaire</span>
+          <span class="lp-service-tag">Épilation</span>
+          <span class="lp-service-tag">Manucure</span>
+          <span class="lp-service-tag">Déplacement à domicile</span>
+        </div>
+      </div>
+
+      <div class="lp-section">
+        <p class="lp-section-title">Avis clients</p>
+        <div class="lp-overall">
+          <div class="lp-overall-num">4.9</div>
+          <div>
+            <div class="lp-overall-stars">★★★★★</div>
+            <div class="lp-overall-count">38 avis</div>
+          </div>
+          <div class="lp-note-bar" style="flex:1;margin:0 0 0 12px;">
+            <div class="lp-note-row"><span class="lp-note-label">5</span><div class="lp-note-track"><div class="lp-note-fill" style="width:88%"></div></div><span class="lp-note-count">33</span></div>
+            <div class="lp-note-row"><span class="lp-note-label">4</span><div class="lp-note-track"><div class="lp-note-fill" style="width:10%"></div></div><span class="lp-note-count">4</span></div>
+            <div class="lp-note-row"><span class="lp-note-label">3</span><div class="lp-note-track"><div class="lp-note-fill" style="width:3%"></div></div><span class="lp-note-count">1</span></div>
+            <div class="lp-note-row"><span class="lp-note-label">2</span><div class="lp-note-track"><div class="lp-note-fill" style="width:0%"></div></div><span class="lp-note-count">0</span></div>
+            <div class="lp-note-row"><span class="lp-note-label">1</span><div class="lp-note-track"><div class="lp-note-fill" style="width:0%"></div></div><span class="lp-note-count">0</span></div>
+          </div>
+        </div>
+        <div class="lp-avis-list">
+          <div class="lp-avis">
+            <div class="lp-avis-header">
+              <span class="lp-avis-author">Marième S.</span>
+              <span class="lp-avis-stars">★★★★★</span>
+            </div>
+            <span class="lp-avis-date" style="font-size:11px;color:var(--color-text-secondary);display:block;margin-bottom:4px">Il y a 3 jours</span>
+            <p class="lp-avis-text">Excellente coiffeuse, très professionnelle et ponctuelle. Je recommande vivement pour les tresses, elle fait un travail impeccable.</p>
+          </div>
+          <div class="lp-avis">
+            <div class="lp-avis-header">
+              <span class="lp-avis-author">Rokhaya D.</span>
+              <span class="lp-avis-stars">★★★★★</span>
+            </div>
+            <span class="lp-avis-date" style="font-size:11px;color:var(--color-text-secondary);display:block;margin-bottom:4px">Il y a 1 semaine</span>
+            <p class="lp-avis-text">Elle s'est déplacée chez moi, très sympa et efficace. Le résultat était parfait pour mon mariage. Merci Aminata !</p>
+          </div>
+          <div class="lp-avis">
+            <div class="lp-avis-header">
+              <span class="lp-avis-author">Ndèye F.</span>
+              <span class="lp-avis-stars">★★★★☆</span>
+            </div>
+            <span class="lp-avis-date" style="font-size:11px;color:var(--color-text-secondary);display:block;margin-bottom:4px">Il y a 2 semaines</span>
+            <p class="lp-avis-text">Très bon travail sur le maquillage. Petite attente au début mais le résultat final était top.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <aside class="lp-sidebar">
+
+      <div class="lp-stat-grid">
+        <div class="lp-stat">
+          <span class="lp-stat-val">38</span>
+          <span class="lp-stat-lbl">Avis</span>
+        </div>
+        <div class="lp-stat">
+          <span class="lp-stat-val" style="color:#E8622A">4.9</span>
+          <span class="lp-stat-lbl">Note</span>
+        </div>
+        <div class="lp-stat">
+          <span class="lp-stat-val">8</span>
+          <span class="lp-stat-lbl">Ans d'exp.</span>
+        </div>
+        <div class="lp-stat">
+          <span class="lp-stat-val" style="font-size:13px">&lt; 1h</span>
+          <span class="lp-stat-lbl">Réponse</span>
+        </div>
+      </div>
+
+      <div class="lp-contact-card">
+        <p class="lp-contact-title">Contacts</p>
+        <div class="lp-contact-item">
+          <div class="lp-contact-icon" style="background:#E1F5EE;color:#0F6E56"><i class="ti ti-phone" aria-hidden="true"></i></div>
+          <div>
+            <p class="lp-contact-label">Téléphone</p>
+            <p class="lp-contact-val">+221 77 XXX XX XX</p>
+          </div>
+        </div>
+        <div class="lp-contact-item">
+          <div class="lp-contact-icon" style="background:#EAF3DE;color:#3B6D11"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i></div>
+          <div>
+            <p class="lp-contact-label">WhatsApp</p>
+            <p class="lp-contact-val">+221 77 XXX XX XX</p>
+          </div>
+        </div>
+        <div class="lp-contact-item">
+          <div class="lp-contact-icon" style="background:#FAECE7;color:#993C1D"><i class="ti ti-map-pin" aria-hidden="true"></i></div>
+          <div>
+            <p class="lp-contact-label">Adresse</p>
+            <p class="lp-contact-val">Rue 18, Médina, Dakar</p>
+          </div>
+        </div>
+        <div class="lp-map-placeholder">
+          <i class="ti ti-map" aria-hidden="true"></i>
+          <span>Voir sur la carte</span>
+        </div>
+      </div>
+
+      <button class="lp-cta-whatsapp"><i class="ti ti-brand-whatsapp" style="font-size:16px" aria-hidden="true"></i> Contacter sur WhatsApp</button>
+      <button class="lp-cta-call"><i class="ti ti-phone" style="font-size:16px" aria-hidden="true"></i> Appeler directement</button>
+
+      <div class="lp-social" style="margin-top:12px;">
+        <p class="lp-contact-title" style="margin-bottom:8px">Réseaux sociaux</p>
+        <div class="lp-social-row"><i class="ti ti-brand-instagram" aria-hidden="true"></i> <a>@aminata_coiffure</a></div>
+        <div class="lp-social-row"><i class="ti ti-brand-facebook" aria-hidden="true"></i> <a>Aminata Fall Coiffure</a></div>
+      </div>
+
+    </aside>
+  </div>
+
+</div>
