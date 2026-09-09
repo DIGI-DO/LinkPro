@@ -1,6 +1,6 @@
 import React from "react";
 import { whatsappLink, formatTelephone } from "../../utils/formatters";
-import { Avatar, Stars } from "../ui";
+import { Avatar, Stars } from "../ui/index";
 
 export default function ContactSidebar({ prestataire }) {
   const {
@@ -17,6 +17,7 @@ export default function ContactSidebar({ prestataire }) {
     tempsReponse,
   } = prestataire;
 
+  const contactTel = whatsapp || telephone;
   const waLink = whatsappLink(
     whatsapp || telephone,
     `Bonjour ${prenom}, je vous contacte via Link Pro.`,
@@ -59,7 +60,7 @@ export default function ContactSidebar({ prestataire }) {
           Contacts
         </p>
 
-        {(whatsapp || telephone) && (
+        {contactTel && (
           <div className="flex items-center gap-3 py-2.5 border-b border-gray-50">
             <div className="w-8 h-8 bg-green-50 rounded-lg flex items-center justify-center flex-shrink-0">
               <svg
@@ -127,6 +128,12 @@ export default function ContactSidebar({ prestataire }) {
               <p className="text-sm font-medium text-gray-800">{adresse}</p>
             </div>
           </div>
+        )}
+
+        {!contactTel && !telephone && !adresse && (
+          <p className="text-xs text-gray-400 text-center py-2">
+            Aucun contact renseigné
+          </p>
         )}
       </div>
 

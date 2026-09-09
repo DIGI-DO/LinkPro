@@ -39,6 +39,12 @@ function PrivateRoute({ children, adminOnly = false }) {
   return children;
 }
 
+function DashboardRoute() {
+  const { isAdmin } = useAuth();
+  if (isAdmin) return <Navigate to="/admin" replace />;
+  return <DashboardPage />;
+}
+
 function AppRoutes() {
   return (
     <div className="flex flex-col min-h-screen">

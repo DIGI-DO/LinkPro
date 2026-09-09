@@ -1,8 +1,15 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { authService } from "../Services/api/AuthService";
+import { authService } from "../Services/api";
 
 const AuthContext = createContext(null);
 
+export function getRoleFromUser(u) {
+  if (!u) return null;
+  if (Array.isArray(u.role) && u.roles.length > 0) return u.role[0];
+  if (typeof u.role === "string") return u.role;
+  if (Array.isArray(u.roles) && u.roles.length > 0) return u.roles[0];
+  return null;
+}
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -22,10 +29,25 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = async (email, password) => {
+    // 1. Connexion (Symfony renvoie { token: "..." })
     const res = await authService.login(email, password);
-    localStorage.setItem("token", res.data.token);
-    setUser(res.data.user);
-    return res.data.user;
+    const token = res.data.token;
+
+    if (!token) {
+      throw new Error("Aucun token reçu du serveur");
+    }
+
+    // 2. Stockage du token
+    localStorage.setItem("token", token);
+
+    // 3. Récupération directe du profil
+    const meRes = await authService.me();
+    const userData = meRes.data;
+
+    // 4. Mise à jour du state React
+    setUser(userData);
+
+    return userData;
   };
 
   const logout = () => {
@@ -33,8 +55,15 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
-  const isAdmin = user?.role === "ROLE_ADMIN";
-  const isPrestataire = user?.role === "ROLE_PRESTATAIRE";
+  const getUserRole = (u) => {
+    if (!u) return null;
+    if (Array.isArray(u.roles)) return u.roles[0];
+    if (u.role) return u.role;
+    return null;
+  };
+
+  const isAdmin = getUserRole(user) === "ROLE_ADMIN";
+  const isPrestataire = getUserRole(user) === "ROLE_PRESTATAIRE";
 
   return (
     <AuthContext.Provider

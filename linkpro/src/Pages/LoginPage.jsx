@@ -2,9 +2,10 @@ import React, { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../Hooks/useAuth";
 import toast from "react-hot-toast";
+import { getRoleFromUser } from "../Context/AuthContext";
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, getUserRole } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from?.pathname || "/dashboard";
@@ -22,11 +23,22 @@ export default function LoginPage() {
     }
     setLoading(true);
     try {
-      const user = await login(email, password);
-      toast.success(`Bienvenue ${user.prenom} !`);
-      navigate(user.role === "ROLE_ADMIN" ? "/admin" : from, { replace: true });
-    } catch {
-      toast.error("Email ou mot de passe incorrect.");
+      const userData = await login(email, password);
+      const role = getRoleFromUser(userData);
+      toast.success(`Bienvenue ${userData.prenom} !`);
+      if (role === "ROLE_ADMIN") {
+        navigate("/admin", { replace: true });
+      } else {
+        const destination = from && from !== "/login" ? from : "/dashboard";
+        navigate(destination, { replace: true });
+      }
+    } catch (err) {
+      const status = err.response?.status;
+      if (status === 401 || status === 403) {
+        toast.error("Email ou mot de passe incorrect.");
+      } else {
+        toast.error("Une erreur est survenue. Veuillez réessayer.");
+      }
     } finally {
       setLoading(false);
     }

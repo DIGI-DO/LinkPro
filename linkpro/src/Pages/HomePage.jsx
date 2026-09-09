@@ -2,15 +2,6 @@ import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCategories } from "../Hooks/usePrestataires";
 
-const ICONS = {
-  "Beauté & bien-être": "💅",
-  Bâtiment: "🏗️",
-  Plomberie: "🔧",
-  Électricité: "⚡",
-  Artisanat: "🎨",
-  Maçonnerie: "🧱",
-};
-
 const STATS = [
   { val: "500+", label: "Prestataires actifs" },
   { val: "5", label: "Catégories de métiers" },
@@ -110,7 +101,15 @@ export default function HomePage() {
                 to={`/recherche?categorie=${cat.slug}`}
                 className="bg-white border border-gray-100 rounded-xl p-5 flex flex-col items-center gap-3 hover:border-[#E8622A]/30 hover:shadow-sm transition-all group"
               >
-                <span className="text-3xl">{ICONS[cat.nom] || "📌"}</span>
+                {cat.icone ? (
+                  <img
+                    src={cat.icone}
+                    alt={cat.nom}
+                    className="w-10 h-10 object-contain"
+                  />
+                ) : (
+                  <span className="text-3xl">📌</span>
+                )}
                 <span className="text-sm font-medium text-gray-800 group-hover:text-[#E8622A] transition-colors text-center">
                   {cat.nom}
                 </span>

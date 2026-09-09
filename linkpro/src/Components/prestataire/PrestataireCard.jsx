@@ -88,8 +88,7 @@ export default function PrestataireCard({ prestataire }) {
       {/* Pied de carte */}
       <div className="px-4 py-2.5 border-t border-gray-50 flex items-center justify-between">
         <Stars note={notesMoyenne || 0} size="sm" count={nombreAvis} />
-
-        {(whatsapp || telephone) && (
+        {whatsapp || telephone ? (
           <a
             href={waLink}
             target="_blank"
@@ -107,6 +106,8 @@ export default function PrestataireCard({ prestataire }) {
             </svg>
             WhatsApp
           </a>
+        ) : (
+          <span className="text-xs text-gray-300">Pas de contact</span>
         )}
       </div>
     </div>

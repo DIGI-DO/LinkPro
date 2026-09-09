@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import api from "../Services/api/AuthService";
+import api from "../Services/api";
 import { Avatar, Badge, Spinner } from "../Components/ui/index";
 import { formatDate } from "../utils/formatters";
 
-const TABS = ["Prestataires", "Paiements"];
+const TABS = ["Prestataires", "Catégories", "Zones", "Paiements"];
 const STATUTS = ["tous", "en_attente", "actif", "suspendu"];
 
 export default function AdminPage() {
@@ -13,6 +13,7 @@ export default function AdminPage() {
   const [statut, setStatut] = useState("en_attente");
   const queryClient = useQueryClient();
 
+  // -- Prestataires
   const { data: prestataires = [], isLoading } = useQuery({
     queryKey: ["admin-prestataires", statut],
     queryFn: () =>
@@ -23,6 +24,7 @@ export default function AdminPage() {
         .then((r) => r.data),
   });
 
+  // -- Paiements
   const { data: paiements = [] } = useQuery({
     queryKey: ["admin-paiements"],
     queryFn: () => api.get("/admin/paiements").then((r) => r.data),
@@ -41,11 +43,102 @@ export default function AdminPage() {
     onError: () => toast.error("Une erreur est survenue."),
   });
 
+  // --- Catégories ---
+  const { data: categories = [], isLoading: loadingCats } = useQuery({
+    queryKey: ["admin-categories"],
+    queryFn: () => api.get("/categories").then((r) => r.data),
+    enabled: tab === 1,
+  });
+
+  const [newCat, setNewCat] = useState({ nom: "", slug: "", icone: "" });
+  const createCatMutation = useMutation({
+    mutationFn: (data) => api.post("/admin/categories", data),
+    onSuccess: () => {
+      toast.success("Catégorie créée !");
+      setNewCat({ nom: "", slug: "", icone: "" });
+      queryClient.invalidateQueries(["admin-categories"]);
+      queryClient.invalidateQueries(["categories"]);
+    },
+    onError: () => toast.error("Erreur lors de la création."),
+  });
+
+  const deleteCatMutation = useMutation({
+    mutationFn: (id) => api.delete(`/admin/categories/${id}`),
+    onSuccess: () => {
+      toast.success("Catégorie supprimée.");
+      queryClient.invalidateQueries(["admin-categories"]);
+      queryClient.invalidateQueries(["categories"]);
+    },
+    onError: () =>
+      toast.error(
+        "Impossible de supprimer — des prestataires utilisent cette catégorie.",
+      ),
+  });
+
+  // --- Zones ---
+  const { data: zones = [], isLoading: loadingZones } = useQuery({
+    queryKey: ["admin-zones"],
+    queryFn: () => api.get("/zones").then((r) => r.data),
+    enabled: tab === 2,
+  });
+
+  const [newZone, setNewZone] = useState({ nom: "", commune: "" });
+  const createZoneMutation = useMutation({
+    mutationFn: (data) => api.post("/admin/zones", data),
+    onSuccess: () => {
+      toast.success("Zone créée !");
+      setNewZone({ nom: "", commune: "" });
+      queryClient.invalidateQueries(["admin-zones"]);
+      queryClient.invalidateQueries(["zones"]);
+    },
+    onError: () => toast.error("Erreur lors de la création."),
+  });
+
+  const deleteZoneMutation = useMutation({
+    mutationFn: (id) => api.delete(`/admin/zones/${id}`),
+    onSuccess: () => {
+      toast.success("Zone supprimée.");
+      queryClient.invalidateQueries(["admin-zones"]);
+      queryClient.invalidateQueries(["zones"]);
+    },
+    onError: () =>
+      toast.error(
+        "Impossible de supprimer — des prestataires utilisent cette zone.",
+      ),
+  });
+
   const BADGE_MAP = {
     actif: "green",
     en_attente: "blue",
     suspendu: "red",
   };
+
+  const handleCreateCat = (e) => {
+    e.preventDefault();
+    if (!newCat.nom || !newCat.slug) {
+      toast.error("Nom et slug obligatoires.");
+      return;
+    }
+    createCatMutation.mutate(newCat);
+  };
+
+  const handleCreateZone = (e) => {
+    e.preventDefault();
+    if (!newZone.nom) {
+      toast.error("Le nom est obligatoire.");
+      return;
+    }
+    createZoneMutation.mutate(newZone);
+  };
+
+  // Générer le slug automatiquement depuis le nom
+  const toSlug = (str) =>
+    str
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -194,8 +287,248 @@ export default function AdminPage() {
           </>
         )}
 
-        {/* Onglet Paiements */}
+        {/* Onglet Catégories */}
         {tab === 1 && (
+          <div className="flex flex-col gap-4">
+            {/* Formulaire ajout */}
+            <div className="bg-white border border-gray-100 rounded-2xl p-5">
+              <h2 className="font-semibold text-gray-800 mb-4">
+                Ajouter une catégorie
+              </h2>
+              <form onSubmit={handleCreateCat} className="flex flex-col gap-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs text-gray-500 block mb-1.5">
+                      Nom *
+                    </label>
+                    <input
+                      value={newCat.nom}
+                      placeholder="Ex: Beauté & bien-être"
+                      onChange={(e) =>
+                        setNewCat({
+                          ...newCat,
+                          nom: e.target.value,
+                          slug: toSlug(e.target.value),
+                        })
+                      }
+                      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#E8622A]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-gray-500 block mb-1.5">
+                      Slug * (auto-généré)
+                    </label>
+                    <input
+                      value={newCat.slug}
+                      placeholder="beaute-bien-etre"
+                      onChange={(e) =>
+                        setNewCat({ ...newCat, slug: e.target.value })
+                      }
+                      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#E8622A]"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-xs text-gray-500 block mb-1.5">
+                    URL icône SVG (Iconify)
+                  </label>
+                  <input
+                    value={newCat.icone}
+                    placeholder="https://api.iconify.design/tabler/sparkles.svg"
+                    onChange={(e) =>
+                      setNewCat({ ...newCat, icone: e.target.value })
+                    }
+                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#E8622A]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={createCatMutation.isPending}
+                  className="bg-[#E8622A] text-white px-4 py-2 rounded-lg text-sm font-medium self-start disabled:opacity-50"
+                >
+                  {createCatMutation.isPending ? "Création..." : "+ Ajouter"}
+                </button>
+              </form>
+            </div>
+
+            {/* Liste */}
+            <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden">
+              {loadingCats ? (
+                <div className="flex justify-center py-8">
+                  <Spinner />
+                </div>
+              ) : (
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-50 border-b border-gray-100">
+                    <tr>
+                      {["Icône", "Nom", "Slug", ""].map((h) => (
+                        <th
+                          key={h}
+                          className="text-left text-xs text-gray-400 font-medium px-4 py-3"
+                        >
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {categories.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={4}
+                          className="text-center text-gray-400 py-8"
+                        >
+                          Aucune catégorie.
+                        </td>
+                      </tr>
+                    ) : (
+                      categories.map((c) => (
+                        <tr
+                          key={c.id}
+                          className="border-b border-gray-50 last:border-0 hover:bg-gray-50/50"
+                        >
+                          <td className="px-4 py-3">
+                            {c.icone && (
+                              <img
+                                src={c.icone}
+                                alt={c.nom}
+                                className="w-6 h-6"
+                              />
+                            )}
+                          </td>
+                          <td className="px-4 py-3 font-medium text-gray-800">
+                            {c.nom}
+                          </td>
+                          <td className="px-4 py-3 text-gray-400 font-mono text-xs">
+                            {c.slug}
+                          </td>
+                          <td className="px-4 py-3">
+                            <button
+                              onClick={() => deleteCatMutation.mutate(c.id)}
+                              disabled={deleteCatMutation.isPending}
+                              className="text-red-400 hover:text-red-600 text-xs"
+                            >
+                              Supprimer
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Onglet Zones */}
+        {tab === 2 && (
+          <div className="flex flex-col gap-4">
+            <div className="bg-white border border-gray-100 rounded-2xl p-5">
+              <h2 className="font-semibold text-gray-800 mb-4">
+                Ajouter une zone
+              </h2>
+              <form onSubmit={handleCreateZone} className="flex flex-col gap-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs text-gray-500 block mb-1.5">
+                      Nom *
+                    </label>
+                    <input
+                      value={newZone.nom}
+                      placeholder="Ex: Médina"
+                      onChange={(e) =>
+                        setNewZone({ ...newZone, nom: e.target.value })
+                      }
+                      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#E8622A]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-gray-500 block mb-1.5">
+                      Commune
+                    </label>
+                    <input
+                      value={newZone.commune}
+                      placeholder="Ex: Médina"
+                      onChange={(e) =>
+                        setNewZone({ ...newZone, commune: e.target.value })
+                      }
+                      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#E8622A]"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  disabled={createZoneMutation.isPending}
+                  className="bg-[#E8622A] text-white px-4 py-2 rounded-lg text-sm font-medium self-start disabled:opacity-50"
+                >
+                  {createZoneMutation.isPending ? "Création..." : "+ Ajouter"}
+                </button>
+              </form>
+            </div>
+
+            <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden">
+              {loadingZones ? (
+                <div className="flex justify-center py-8">
+                  <Spinner />
+                </div>
+              ) : (
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-50 border-b border-gray-100">
+                    <tr>
+                      {["Nom", "Commune", ""].map((h) => (
+                        <th
+                          key={h}
+                          className="text-left text-xs text-gray-400 font-medium px-4 py-3"
+                        >
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {zones.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={3}
+                          className="text-center text-gray-400 py-8"
+                        >
+                          Aucune zone.
+                        </td>
+                      </tr>
+                    ) : (
+                      zones.map((z) => (
+                        <tr
+                          key={z.id}
+                          className="border-b border-gray-50 last:border-0 hover:bg-gray-50/50"
+                        >
+                          <td className="px-4 py-3 font-medium text-gray-800">
+                            {z.nom}
+                          </td>
+                          <td className="px-4 py-3 text-gray-500">
+                            {z.commune}
+                          </td>
+                          <td className="px-4 py-3">
+                            <button
+                              onClick={() => deleteZoneMutation.mutate(z.id)}
+                              disabled={deleteZoneMutation.isPending}
+                              className="text-red-400 hover:text-red-600 text-xs"
+                            >
+                              Supprimer
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Onglet Paiements */}
+        {tab === 3 && (
           <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden">
             <table className="w-full text-sm">
               <thead className="bg-gray-50 border-b border-gray-100">

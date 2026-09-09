@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { avisService } from "../../Services/api/AuthService";
+import { avisService } from "../../Services/api";
 import { Stars } from "../ui";
 import { formatDateRelative } from "../../utils/formatters";
 import { rules } from "../../utils/validators";

@@ -8,7 +8,7 @@ import {
   useCategories,
   useZones,
 } from "../Hooks/usePrestataires";
-import { prestataireService } from "../Services/api/AuthService";
+import { prestataireService } from "../Services/api";
 import { Avatar, Stars, Badge, Spinner } from "../Components/ui/index";
 import { rules } from "../utils/validators";
 import { formatDate } from "../utils/formatters";
@@ -132,7 +132,7 @@ export default function DashboardPage() {
                   { label: "Catégorie", val: profil?.categorie?.nom },
                   { label: "Zone", val: profil?.zone?.nom },
                   { label: "Adresse", val: profil?.adresse },
-                  { label: "Téléphone", val: profil?.telephone },
+                  { label: "Téléphone", val: user?.telephone },
                   { label: "WhatsApp", val: profil?.whatsapp },
                   { label: "Instagram", val: profil?.instagram },
                   { label: "Facebook", val: profil?.facebook },

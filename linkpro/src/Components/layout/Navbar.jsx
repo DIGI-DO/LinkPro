@@ -10,10 +10,14 @@ export default function Navbar() {
 
   const handleLogout = () => {
     logout();
+    setMenuOpen(false);
     navigate("/");
   };
 
   const isActive = (path) => location.pathname === path;
+
+  const espaceLink = isAdmin ? "/admin" : "/dashboard";
+  const espaceLabel = isAdmin ? "Administration" : "Mon espace";
 
   return (
     <nav className="bg-[#1A1A2E] sticky top-0 z-50">
@@ -36,21 +40,13 @@ export default function Navbar() {
           >
             Rechercher
           </Link>
-          {isAdmin && (
-            <Link
-              to="/admin"
-              className={`text-sm transition-colors ${isActive("/admin") ? "text-white" : "text-white/60 hover:text-white"}`}
-            >
-              Admin
-            </Link>
-          )}
           {user ? (
             <div className="flex items-center gap-3">
               <Link
-                to="/dashboard"
-                className={`text-sm transition-colors ${isActive("/dashboard") ? "text-white" : "text-white/60 hover:text-white"}`}
+                to={espaceLink}
+                className={`text-sm transition-colors ${isActive(espaceLink) ? "text-white" : "text-white/60 hover:text-white"}`}
               >
-                Mon espace
+                {espaceLabel}
               </Link>
               <button
                 onClick={handleLogout}
@@ -118,29 +114,17 @@ export default function Navbar() {
           >
             Rechercher
           </Link>
-          {isAdmin && (
-            <Link
-              to="/admin"
-              className="text-sm text-white/70"
-              onClick={() => setMenuOpen(false)}
-            >
-              Admin
-            </Link>
-          )}
           {user ? (
             <>
               <Link
-                to="/dashboard"
+                to={espaceLink}
                 className="text-sm text-white/70"
                 onClick={() => setMenuOpen(false)}
               >
-                Mon espace
+                {espaceLabel}
               </Link>
               <button
-                onClick={() => {
-                  handleLogout();
-                  setMenuOpen(false);
-                }}
+                onClick={handleLogout}
                 className="text-sm text-white/70 text-left"
               >
                 Déconnexion

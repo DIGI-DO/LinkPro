@@ -2,7 +2,7 @@ import React from "react";
 import { useParams, Link } from "react-router-dom";
 import { usePrestataire } from "../Hooks/usePrestataires";
 import { useQuery } from "@tanstack/react-query";
-import { avisService } from "../Services/api/AuthService";
+import { avisService } from "../Services/api";
 import { Avatar, Stars, Badge, Spinner } from "../Components/ui/index";
 import ContactSidebar from "../Components/prestataire/ContactSidebar";
 import AvisSection from "../Components/prestataire/AvisSection";

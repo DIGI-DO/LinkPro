@@ -3,7 +3,7 @@ import {
   prestataireService,
   categorieService,
   zoneService,
-} from "../Services/api/AuthService";
+} from "../Services/api";
 
 // Recherche prestataires avec filtres
 export function usePrestataires(filters) {

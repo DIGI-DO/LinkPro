@@ -60,7 +60,7 @@ Link Pro est une plateforme SaaS d'annuaire de prestataires locaux au Sénégal,
 | Paiement              | PayDunya (Wave + Orange Money)     | —       |
 | Géolocalisation       | Google Maps API                    | —       |
 | Stockage fichiers     | AWS S3 / Cloudinary                | —       |
-| Hébergement           | VPS OVH / DigitalOcean             | —       |
+| Hébergement           | VPS OVH                            | —       |
 | Proxy / CDN           | Cloudflare                         | —       |
 
 ---
@@ -450,5 +450,5 @@ Ce code est la propriété exclusive de DIGI&DO. Toute reproduction, distributio
 ---
 
 <p align="center">
-  Fait avec ❤️ à Dakar, Sénégal &nbsp;·&nbsp; <a href="https://digiendo.sn">DIGI&DO</a>
+  Fait avec ❤️ à Dakar, Sénégal &nbsp;·&nbsp; <a href="https://digiando.sn">DIGI&DO</a>
 </p>

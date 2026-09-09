@@ -1,0 +1,860 @@
+<h2 class="sr-only">
+  Mockup interactif de la page de recherche Link Pro — annuaire de prestataires
+  à Dakar
+</h2>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  .lp-page {
+    background: var(--color-background-tertiary);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+  }
+  .lp-nav {
+    background: #1a1a2e;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .lp-logo {
+    font-size: 14px;
+    font-weight: 500;
+    color: white;
+    letter-spacing: 0.5px;
+  }
+  .lp-logo span {
+    color: #e8622a;
+  }
+  .lp-nav-links {
+    display: flex;
+    gap: 16px;
+  }
+  .lp-nav-links a {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .lp-nav-cta {
+    background: #e8622a;
+    color: white;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+  }
+  .lp-hero {
+    background: #1a1a2e;
+    padding: 24px 20px 20px;
+  }
+  .lp-hero-title {
+    font-size: 18px;
+    font-weight: 500;
+    color: white;
+    margin: 0 0 4px;
+  }
+  .lp-hero-sub {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.5);
+    margin: 0 0 16px;
+  }
+  .lp-search-bar {
+    display: flex;
+    gap: 8px;
+  }
+  .lp-search-input {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.08);
+    border: 0.5px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: white;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lp-search-input i {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 16px;
+  }
+  .lp-search-input span {
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 13px;
+  }
+  .lp-search-select {
+    background: rgba(255, 255, 255, 0.08);
+    border: 0.5px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 130px;
+  }
+  .lp-search-btn {
+    background: #e8622a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .lp-cats {
+    display: flex;
+    gap: 6px;
+    padding: 12px 20px;
+    overflow-x: auto;
+    background: var(--color-background-primary);
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  .lp-cat {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 0.5px solid var(--color-border-tertiary);
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+    background: var(--color-background-primary);
+    transition: all 0.15s;
+  }
+  .lp-cat.active {
+    background: #faece7;
+    border-color: #f0997b;
+    color: #712b13;
+  }
+  .lp-cat i {
+    font-size: 14px;
+  }
+  .lp-body {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 0;
+  }
+  .lp-sidebar {
+    background: var(--color-background-primary);
+    border-right: 0.5px solid var(--color-border-tertiary);
+    padding: 16px;
+  }
+  .lp-filter-title {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 0 0 10px;
+  }
+  .lp-filter-section {
+    margin-bottom: 20px;
+  }
+  .lp-zone-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+  }
+  .lp-zone-item input[type="checkbox"] {
+    accent-color: #e8622a;
+    width: 13px;
+    height: 13px;
+  }
+  .lp-zone-item.checked {
+    color: var(--color-text-primary);
+  }
+  .lp-main {
+    padding: 16px;
+    background: var(--color-background-tertiary);
+  }
+  .lp-results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .lp-results-count {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+  .lp-results-count strong {
+    color: var(--color-text-primary);
+  }
+  .lp-sort {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .lp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+  }
+  .lp-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .lp-card:hover {
+    border-color: var(--color-border-secondary);
+  }
+  .lp-card.featured {
+    border: 1.5px solid #e8622a;
+  }
+  .lp-card-top {
+    padding: 12px 12px 8px;
+  }
+  .lp-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .lp-card-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    margin: 0 0 2px;
+  }
+  .lp-card-metier {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    margin: 0 0 6px;
+  }
+  .lp-card-zone {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    color: var(--color-text-secondary);
+  }
+  .lp-card-zone i {
+    font-size: 12px;
+  }
+  .lp-card-bottom {
+    padding: 8px 12px;
+    border-top: 0.5px solid var(--color-border-tertiary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .lp-stars {
+    font-size: 11px;
+    color: #e8622a;
+    letter-spacing: 0.5px;
+  }
+  .lp-contact-btn {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    color: #e8622a;
+    cursor: pointer;
+  }
+  .lp-contact-btn i {
+    font-size: 13px;
+  }
+  .lp-badge-top {
+    background: #faece7;
+    color: #712b13;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin-bottom: 6px;
+    display: inline-block;
+  }
+  .lp-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 16px;
+  }
+  .lp-page-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-primary);
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .lp-page-btn.active {
+    background: #e8622a;
+    border-color: #e8622a;
+    color: white;
+  }
+  a {
+    text-decoration: none;
+    color: black;
+  }
+</style>
+
+<div class="lp-page">
+  <nav class="lp-nav">
+    <div class="lp-logo">
+      Link<span>Pro</span>
+      <span
+        style="
+          font-size: 10px;
+          color: rgba(255, 255, 255, 0.3);
+          font-weight: 400;
+        "
+        >by DIGI&DO</span
+      >
+    </div>
+    <div class="lp-nav-links">
+      <a>Accueil</a>
+      <a>Catégories</a>
+      <a>Comment ça marche</a>
+    </div>
+    <button class="lp-nav-cta">Devenir prestataire</button>
+  </nav>
+
+  <div class="lp-hero">
+    <p class="lp-hero-title">Trouvez le bon prestataire à Dakar</p>
+    <p class="lp-hero-sub">
+      Plombier, coiffeur, électricien, maçon... votre lien avec les pros du
+      quartier.
+    </p>
+    <div class="lp-search-bar">
+      <div class="lp-search-input">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <span>Plombier, coiffure, maçon...</span>
+      </div>
+      <div class="lp-search-select">
+        <i
+          class="ti ti-map-pin"
+          style="font-size: 14px; color: rgba(255, 255, 255, 0.4)"
+          aria-hidden="true"
+        ></i>
+        <span>Plateau, Dakar</span>
+      </div>
+      <button class="lp-search-btn">Rechercher</button>
+    </div>
+  </div>
+
+  <div class="lp-cats">
+    <div class="lp-cat active" onclick="filterCat(this, 'Beauté & bien-être')">
+      <i class="ti ti-sparkles" aria-hidden="true"></i> Beauté & bien-être
+    </div>
+    <div class="lp-cat" onclick="filterCat(this, 'Bâtiment')">
+      <i class="ti ti-building" aria-hidden="true"></i> Bâtiment
+    </div>
+    <div class="lp-cat" onclick="filterCat(this, 'Plomberie')">
+      <i class="ti ti-tool" aria-hidden="true"></i> Plomberie
+    </div>
+    <div class="lp-cat" onclick="filterCat(this, 'Électricité')">
+      <i class="ti ti-bolt" aria-hidden="true"></i> Électricité
+    </div>
+    <div class="lp-cat" onclick="filterCat(this, 'Artisanat')">
+      <i class="ti ti-brush" aria-hidden="true"></i> Artisanat
+    </div>
+    <div class="lp-cat" onclick="filterCat(this, 'Maçonnerie')">
+      <i class="ti ti-hammer" aria-hidden="true"></i> Maçonnerie
+    </div>
+  </div>
+
+  <div class="lp-body">
+    <aside class="lp-sidebar">
+      <div class="lp-filter-section">
+        <p class="lp-filter-title">Zone / Commune</p>
+        <div class="lp-zone-item checked">
+          <input type="checkbox" checked readonly /> Plateau
+        </div>
+        <div class="lp-zone-item checked">
+          <input type="checkbox" checked readonly /> Médina
+        </div>
+        <div class="lp-zone-item">
+          <input type="checkbox" readonly /> Ouakam
+        </div>
+        <div class="lp-zone-item"><input type="checkbox" readonly /> Yoff</div>
+        <div class="lp-zone-item">
+          <input type="checkbox" readonly /> Parcelles Assainies
+        </div>
+        <div class="lp-zone-item">
+          <input type="checkbox" readonly /> Pikine
+        </div>
+        <div class="lp-zone-item">
+          <input type="checkbox" readonly /> Guédiawaye
+        </div>
+      </div>
+      <div class="lp-filter-section">
+        <p class="lp-filter-title">Note minimale</p>
+        <div class="lp-zone-item checked">
+          <input type="checkbox" checked readonly /> 4 étoiles et +
+        </div>
+        <div class="lp-zone-item">
+          <input type="checkbox" readonly /> 3 étoiles et +
+        </div>
+        <div class="lp-zone-item">
+          <input type="checkbox" readonly /> Toutes les notes
+        </div>
+      </div>
+      <div class="lp-filter-section">
+        <p class="lp-filter-title">Disponibilité</p>
+        <div class="lp-zone-item">
+          <input type="checkbox" readonly /> Disponible maintenant
+        </div>
+        <div class="lp-zone-item checked">
+          <input type="checkbox" checked readonly /> Cette semaine
+        </div>
+      </div>
+    </aside>
+
+    <main class="lp-main">
+      <div class="lp-results-header">
+        <p class="lp-results-count">
+          <strong id="count">24</strong> prestataires trouvés ·
+          <span id="active-cat">Beauté & bien-être</span>
+        </p>
+        <div class="lp-sort">
+          <i
+            class="ti ti-arrows-sort"
+            style="font-size: 14px"
+            aria-hidden="true"
+          ></i>
+          Trier : Mieux notés
+        </div>
+      </div>
+
+      <div class="lp-grid" id="grid">
+        <a href="linkpro_fiche_prestataire.html">
+          <div class="lp-card featured">
+            <div class="lp-card-top">
+              <span class="lp-badge-top">En vedette</span>
+              <div
+                class="lp-avatar"
+                style="background: #faece7; color: #993c1d"
+              >
+                AF
+              </div>
+              <p class="lp-card-name">Aminata Fall</p>
+              <p class="lp-card-metier">Coiffeuse & esthéticienne</p>
+              <div class="lp-card-zone">
+                <i class="ti ti-map-pin" aria-hidden="true"></i> Médina
+              </div>
+            </div>
+            <div class="lp-card-bottom">
+              <span class="lp-stars">★★★★★</span>
+              <span class="lp-contact-btn"
+                ><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>
+                Contact</span
+              >
+            </div>
+          </div>
+        </a>
+        <div class="lp-card">
+          <div class="lp-card-top">
+            <div class="lp-avatar" style="background: #e1f5ee; color: #0f6e56">
+              MD
+            </div>
+            <p class="lp-card-name">Moussa Diallo</p>
+            <p class="lp-card-metier">Barbier</p>
+            <div class="lp-card-zone">
+              <i class="ti ti-map-pin" aria-hidden="true"></i> Plateau
+            </div>
+          </div>
+          <div class="lp-card-bottom">
+            <span class="lp-stars">★★★★☆</span>
+            <span class="lp-contact-btn"
+              ><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>
+              Contact</span
+            >
+          </div>
+        </div>
+
+        <div class="lp-card">
+          <div class="lp-card-top">
+            <div class="lp-avatar" style="background: #eeedfe; color: #534ab7">
+              FN
+            </div>
+            <p class="lp-card-name">Fatou Ndiaye</p>
+            <p class="lp-card-metier">Manucure & pédicure</p>
+            <div class="lp-card-zone">
+              <i class="ti ti-map-pin" aria-hidden="true"></i> Médina
+            </div>
+          </div>
+          <div class="lp-card-bottom">
+            <span class="lp-stars">★★★★★</span>
+            <span class="lp-contact-btn"
+              ><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>
+              Contact</span
+            >
+          </div>
+        </div>
+
+        <div class="lp-card">
+          <div class="lp-card-top">
+            <div class="lp-avatar" style="background: #faeeda; color: #854f0b">
+              IB
+            </div>
+            <p class="lp-card-name">Ibrahima Ba</p>
+            <p class="lp-card-metier">Masseur bien-être</p>
+            <div class="lp-card-zone">
+              <i class="ti ti-map-pin" aria-hidden="true"></i> Plateau
+            </div>
+          </div>
+          <div class="lp-card-bottom">
+            <span class="lp-stars">★★★★☆</span>
+            <span class="lp-contact-btn"
+              ><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>
+              Contact</span
+            >
+          </div>
+        </div>
+
+        <div class="lp-card">
+          <div class="lp-card-top">
+            <div class="lp-avatar" style="background: #faece7; color: #993c1d">
+              SD
+            </div>
+            <p class="lp-card-name">Sokhna Diop</p>
+            <p class="lp-card-metier">Coiffeuse tresses</p>
+            <div class="lp-card-zone">
+              <i class="ti ti-map-pin" aria-hidden="true"></i> Médina
+            </div>
+          </div>
+          <div class="lp-card-bottom">
+            <span class="lp-stars">★★★★★</span>
+            <span class="lp-contact-btn"
+              ><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>
+              Contact</span
+            >
+          </div>
+        </div>
+
+        <div class="lp-card">
+          <div class="lp-card-top">
+            <div class="lp-avatar" style="background: #eaf3de; color: #3b6d11">
+              OT
+            </div>
+            <p class="lp-card-name">Omar Thiongane</p>
+            <p class="lp-card-metier">Esthéticien</p>
+            <div class="lp-card-zone">
+              <i class="ti ti-map-pin" aria-hidden="true"></i> Plateau
+            </div>
+          </div>
+          <div class="lp-card-bottom">
+            <span class="lp-stars">★★★☆☆</span>
+            <span class="lp-contact-btn"
+              ><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>
+              Contact</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <div class="lp-pagination">
+        <div class="lp-page-btn active">1</div>
+        <div class="lp-page-btn">2</div>
+        <div class="lp-page-btn">3</div>
+        <div class="lp-page-btn">
+          <i
+            class="ti ti-chevron-right"
+            style="font-size: 12px"
+            aria-hidden="true"
+          ></i>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+  const datasets = {
+    "Beauté & bien-être": [
+      {
+        init: "AF",
+        bg: "#FAECE7",
+        fg: "#993C1D",
+        nom: "Aminata Fall",
+        metier: "Coiffeuse & esthéticienne",
+        zone: "Médina",
+        stars: "★★★★★",
+        top: true,
+      },
+      {
+        init: "MD",
+        bg: "#E1F5EE",
+        fg: "#0F6E56",
+        nom: "Moussa Diallo",
+        metier: "Barbier",
+        zone: "Plateau",
+        stars: "★★★★☆",
+      },
+      {
+        init: "FN",
+        bg: "#EEEDFE",
+        fg: "#534AB7",
+        nom: "Fatou Ndiaye",
+        metier: "Manucure & pédicure",
+        zone: "Médina",
+        stars: "★★★★★",
+      },
+      {
+        init: "IB",
+        bg: "#FAEEDA",
+        fg: "#854F0B",
+        nom: "Ibrahima Ba",
+        metier: "Masseur bien-être",
+        zone: "Plateau",
+        stars: "★★★★☆",
+      },
+      {
+        init: "SD",
+        bg: "#FAECE7",
+        fg: "#993C1D",
+        nom: "Sokhna Diop",
+        metier: "Coiffeuse tresses",
+        zone: "Médina",
+        stars: "★★★★★",
+      },
+      {
+        init: "OT",
+        bg: "#EAF3DE",
+        fg: "#3B6D11",
+        nom: "Omar Thiongane",
+        metier: "Esthéticien",
+        zone: "Plateau",
+        stars: "★★★☆☆",
+      },
+    ],
+    Bâtiment: [
+      {
+        init: "CM",
+        bg: "#FAEEDA",
+        fg: "#854F0B",
+        nom: "Cheikh Mbaye",
+        metier: "Maçon & carreleur",
+        zone: "Ouakam",
+        stars: "★★★★★",
+        top: true,
+      },
+      {
+        init: "AL",
+        bg: "#E1F5EE",
+        fg: "#0F6E56",
+        nom: "Abdou Ly",
+        metier: "Peintre bâtiment",
+        zone: "Plateau",
+        stars: "★★★★☆",
+      },
+      {
+        init: "DS",
+        bg: "#EEEDFE",
+        fg: "#534AB7",
+        nom: "Diop Saliou",
+        metier: "Menuisier",
+        zone: "Médina",
+        stars: "★★★★☆",
+      },
+      {
+        init: "BF",
+        bg: "#FAECE7",
+        fg: "#993C1D",
+        nom: "Boubacar Fall",
+        metier: "Carreleur",
+        zone: "Yoff",
+        stars: "★★★★★",
+      },
+    ],
+    Plomberie: [
+      {
+        init: "KS",
+        bg: "#E6F1FB",
+        fg: "#185FA5",
+        nom: "Karim Sarr",
+        metier: "Plombier sanitaire",
+        zone: "Plateau",
+        stars: "★★★★★",
+        top: true,
+      },
+      {
+        init: "MT",
+        bg: "#EAF3DE",
+        fg: "#3B6D11",
+        nom: "Mamadou Thiam",
+        metier: "Plombier chauffagiste",
+        zone: "Médina",
+        stars: "★★★★☆",
+      },
+      {
+        init: "PD",
+        bg: "#FAEEDA",
+        fg: "#854F0B",
+        nom: "Papa Diallo",
+        metier: "Plombier général",
+        zone: "Ouakam",
+        stars: "★★★☆☆",
+      },
+    ],
+    Électricité: [
+      {
+        init: "LD",
+        bg: "#FAEEDA",
+        fg: "#854F0B",
+        nom: "Lamine Diouf",
+        metier: "Électricien bâtiment",
+        zone: "Plateau",
+        stars: "★★★★★",
+        top: true,
+      },
+      {
+        init: "SS",
+        bg: "#EEEDFE",
+        fg: "#534AB7",
+        nom: "Serigne Sow",
+        metier: "Électricien climatisation",
+        zone: "Médina",
+        stars: "★★★★☆",
+      },
+      {
+        init: "ON",
+        bg: "#E1F5EE",
+        fg: "#0F6E56",
+        nom: "Omar Niang",
+        metier: "Électricien solaire",
+        zone: "Yoff",
+        stars: "★★★★★",
+      },
+      {
+        init: "AB",
+        bg: "#FAECE7",
+        fg: "#993C1D",
+        nom: "Amadou Bah",
+        metier: "Électricien général",
+        zone: "Ouakam",
+        stars: "★★★☆☆",
+      },
+    ],
+    Artisanat: [
+      {
+        init: "MK",
+        bg: "#FAECE7",
+        fg: "#993C1D",
+        nom: "Marème Kane",
+        metier: "Couturière & styliste",
+        zone: "Médina",
+        stars: "★★★★★",
+        top: true,
+      },
+      {
+        init: "BD",
+        bg: "#EAF3DE",
+        fg: "#3B6D11",
+        nom: "Babacar Dieng",
+        metier: "Cordonnier",
+        zone: "Plateau",
+        stars: "★★★★☆",
+      },
+      {
+        init: "AN",
+        bg: "#EEEDFE",
+        fg: "#534AB7",
+        nom: "Astou Ndiaye",
+        metier: "Tisserande",
+        zone: "Médina",
+        stars: "★★★★★",
+      },
+    ],
+    Maçonnerie: [
+      {
+        init: "MS",
+        bg: "#FAEEDA",
+        fg: "#854F0B",
+        nom: "Moussa Seck",
+        metier: "Maçon construction",
+        zone: "Pikine",
+        stars: "★★★★★",
+        top: true,
+      },
+      {
+        init: "ID",
+        bg: "#E6F1FB",
+        fg: "#185FA5",
+        nom: "Ibou Diallo",
+        metier: "Maçon rénovation",
+        zone: "Plateau",
+        stars: "★★★★☆",
+      },
+      {
+        init: "CF",
+        bg: "#E1F5EE",
+        fg: "#0F6E56",
+        nom: "Cheikh Faye",
+        metier: "Finisseur béton",
+        zone: "Médina",
+        stars: "★★★★☆",
+      },
+      {
+        init: "PB",
+        bg: "#FAECE7",
+        fg: "#993C1D",
+        nom: "Pape Ba",
+        metier: "Maçon carreleur",
+        zone: "Guédiawaye",
+        stars: "★★★★★",
+      },
+    ],
+  };
+
+  function filterCat(el, cat) {
+    document
+      .querySelectorAll(".lp-cat")
+      .forEach((c) => c.classList.remove("active"));
+    el.classList.add("active");
+    document.getElementById("active-cat").textContent = cat;
+    const data = datasets[cat] || [];
+    document.getElementById("count").textContent =
+      data.length + Math.floor(Math.random() * 15 + 5);
+    const grid = document.getElementById("grid");
+    grid.innerHTML = data
+      .map(
+        (p) => `
+    <div class="lp-card ${p.top ? "featured" : ""}">
+      <div class="lp-card-top">
+        ${p.top ? '<span class="lp-badge-top">En vedette</span>' : ""}
+        <div class="lp-avatar" style="background:${p.bg};color:${p.fg};">${p.init}</div>
+        <p class="lp-card-name">${p.nom}</p>
+        <p class="lp-card-metier">${p.metier}</p>
+        <div class="lp-card-zone"><i class="ti ti-map-pin" aria-hidden="true"></i> ${p.zone}</div>
+      </div>
+      <div class="lp-card-bottom">
+        <span class="lp-stars">${p.stars}</span>
+        <span class="lp-contact-btn"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> Contact</span>
+      </div>
+    </div>
+  `,
+      )
+      .join("");
+  }
+</script>

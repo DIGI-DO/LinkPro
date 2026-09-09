@@ -1,13 +1,12 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { useMutation } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { authService } from "../Services/api/AuthService";
+import { authService, prestataireService } from "../Services/api";
 import { useCategories, useZones } from "../Hooks/usePrestataires";
 import { rules } from "../utils/validators";
 
-const STEPS = ["Compte", "Profil", "Paiement"];
+const STEPS = ["Compte", "Profil", "Confirmation"];
 
 function StepIndicator({ current }) {
   return (
@@ -41,43 +40,80 @@ function StepIndicator({ current }) {
 
 export default function RegisterPage() {
   const [step, setStep] = useState(0);
-  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  // On stocke le token temporairement entre l'étape 1 et 2
+  const [tempToken, setTempToken] = useState(null);
+
   const { data: categories = [] } = useCategories();
   const { data: zones = [] } = useZones();
 
   const {
     register,
     handleSubmit,
-    watch,
-    formState: { errors },
     trigger,
+    formState: { errors },
   } = useForm();
 
-  const mutation = useMutation({
-    mutationFn: (data) => authService.register(data),
-    onSuccess: () => {
-      toast.success(
-        "Compte créé ! Procédez au paiement pour activer votre profil.",
-      );
-      setStep(2);
-    },
-    onError: (err) => {
+  // Étape 0 → 1 : créer le compte User
+  const handleCompte = async (data) => {
+    const valid = await trigger([
+      "email",
+      "password",
+      "prenom",
+      "nom",
+      "telephone",
+    ]);
+    if (!valid) return;
+    setLoading(true);
+    try {
+      await authService.register({
+        email: data.email,
+        password: data.password,
+        prenom: data.prenom,
+        nom: data.nom,
+        telephone: data.telephone,
+      });
+      // Connexion automatique pour récupérer le token
+      const loginRes = await authService.login(data.email, data.password);
+      setTempToken(loginRes.data.token);
+      localStorage.setItem("token", loginRes.data.token);
+      setStep(1);
+    } catch (err) {
       const msg = err.response?.data?.message || "Une erreur est survenue.";
       toast.error(msg);
-    },
-  });
-
-  const nextStep = async () => {
-    const fields =
-      step === 0
-        ? ["email", "password", "prenom", "nom", "telephone"]
-        : ["nomActivite", "categorieId", "zoneId", "description"];
-    const valid = await trigger(fields);
-    if (valid) setStep((s) => s + 1);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const onSubmit = (data) => {
-    mutation.mutate(data);
+  // Étape 1 → 2 : créer le profil Prestataire
+  const handleProfil = async (data) => {
+    const valid = await trigger([
+      "nomActivite",
+      "categorieId",
+      "zoneId",
+      "description",
+    ]);
+    if (!valid) return;
+    setLoading(true);
+    try {
+      await prestataireService.create({
+        nomActivite: data.nomActivite,
+        categorieId: data.categorieId,
+        zoneId: data.zoneId,
+        adresse: data.adresse,
+        description: data.description,
+        whatsapp: data.whatsapp,
+      });
+      toast.success("Profil créé ! En attente de validation.");
+      setStep(2);
+    } catch (err) {
+      const msg =
+        err.response?.data?.message || "Erreur lors de la création du profil.";
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -99,7 +135,10 @@ export default function RegisterPage() {
         <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
           {/* Étape 0 — Compte */}
           {step === 0 && (
-            <div className="flex flex-col gap-4">
+            <form
+              onSubmit={handleSubmit(handleCompte)}
+              className="flex flex-col gap-4"
+            >
               <h2 className="text-base font-semibold text-gray-800 mb-1">
                 Informations personnelles
               </h2>
@@ -183,19 +222,19 @@ export default function RegisterPage() {
                 )}
               </div>
               <button
-                type="button"
-                onClick={nextStep}
-                className="bg-[#E8622A] hover:bg-[#d4541e] text-white py-2.5 rounded-lg text-sm font-medium transition-colors mt-2"
+                type="submit"
+                disabled={loading}
+                className="bg-[#E8622A] hover:bg-[#d4541e] text-white py-2.5 rounded-lg text-sm font-medium transition-colors mt-2 disabled:opacity-50"
               >
-                Continuer →
+                {loading ? "Création du compte..." : "Continuer →"}
               </button>
-            </div>
+            </form>
           )}
 
           {/* Étape 1 — Profil prestataire */}
           {step === 1 && (
             <form
-              onSubmit={handleSubmit(onSubmit)}
+              onSubmit={handleSubmit(handleProfil)}
               className="flex flex-col gap-4"
             >
               <h2 className="text-base font-semibold text-gray-800 mb-1">
@@ -272,6 +311,16 @@ export default function RegisterPage() {
               </div>
               <div>
                 <label className="text-xs text-gray-500 block mb-1.5">
+                  WhatsApp (optionnel)
+                </label>
+                <input
+                  {...register("whatsapp")}
+                  placeholder="77 123 45 67"
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-[#E8622A] transition-colors"
+                />
+              </div>
+              <div>
+                <label className="text-xs text-gray-500 block mb-1.5">
                   Description *
                 </label>
                 <textarea
@@ -296,40 +345,38 @@ export default function RegisterPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={mutation.isPending}
-                  className="flex-2 flex-1 bg-[#E8622A] hover:bg-[#d4541e] text-white py-2.5 rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+                  disabled={loading}
+                  className="flex-1 bg-[#E8622A] hover:bg-[#d4541e] text-white py-2.5 rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
                 >
-                  {mutation.isPending ? "Création..." : "Créer mon compte"}
+                  {loading ? "Création du profil..." : "Créer mon profil"}
                 </button>
               </div>
             </form>
           )}
 
-          {/* Étape 2 — Paiement */}
+          {/* Étape 2 — Confirmation */}
           {step === 2 && (
             <div className="text-center">
               <div className="w-14 h-14 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl">✓</span>
+                <span className="text-3xl">✓</span>
               </div>
               <h2 className="text-base font-semibold text-gray-800 mb-2">
-                Compte créé !
+                Profil créé !
               </h2>
               <p className="text-sm text-gray-500 mb-6 leading-relaxed">
-                Activez votre profil en réglant votre abonnement mensuel de{" "}
-                <strong>10 000 FCFA</strong> via Wave ou Orange Money.
+                Votre profil est en attente de validation par notre équipe. Vous
+                serez notifié dès qu'il sera actif sur l'annuaire.
               </p>
-              <div className="flex flex-col gap-3">
-                <button className="flex items-center justify-center gap-2 bg-[#1A1A2E] text-white py-2.5 rounded-lg text-sm font-medium">
-                  💙 Payer avec Wave
-                </button>
-                <button className="flex items-center justify-center gap-2 bg-orange-500 text-white py-2.5 rounded-lg text-sm font-medium">
-                  🟠 Payer avec Orange Money
-                </button>
-              </div>
-              <p className="text-xs text-gray-400 mt-4">
-                Votre profil sera activé dans les 24h après confirmation du
-                paiement.
+              <p className="text-xs text-gray-400 mb-6">
+                En attendant, vous pouvez compléter votre profil depuis votre
+                espace.
               </p>
+              <Link
+                to="/dashboard"
+                className="inline-block bg-[#E8622A] hover:bg-[#d4541e] text-white px-6 py-2.5 rounded-lg text-sm font-medium transition-colors"
+              >
+                Accéder à mon espace →
+              </Link>
             </div>
           )}
         </div>
