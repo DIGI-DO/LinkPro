@@ -3,7 +3,7 @@
 > **L'annuaire des prestataires de confiance à Dakar.**
 > Trouvez un plombier, une coiffeuse, un électricien ou un maçon près de chez vous — rapidement, simplement, en toute confiance.
 
-Link Pro est une plateforme SaaS d'annuaire de prestataires locaux au Sénégal, développée par [DIGI&DO](https://github.com/DIGI-DO). Les prestataires s'inscrivent via un abonnement mensuel et apparaissent dans l'annuaire, consultable gratuitement par les particuliers et entreprises.
+Link Pro est une plateforme d'annuaire de prestataires locaux au Sénégal, développée par [DIGI&DO](https://github.com/DIGI-DO). Les prestataires s'inscrivent et apparaissent dans l'annuaire, consultable gratuitement par les particuliers et entreprises.
 
 ---
 
@@ -18,7 +18,6 @@ Link Pro est une plateforme SaaS d'annuaire de prestataires locaux au Sénégal,
 - [Routes API](#routes-api)
 - [Structure du projet](#structure-du-projet)
 - [Conventions de code](#conventions-de-code)
-- [Contribuer](#contribuer)
 - [Licence](#licence)
 
 ---
@@ -32,15 +31,25 @@ Link Pro est une plateforme SaaS d'annuaire de prestataires locaux au Sénégal,
 - 🔧 Plomberie
 - ⚡ Électricité
 - 🎨 Artisanat
+- 🧱 Maçonnerie
 
-**Fonctionnalités MVP :**
+**Fonctionnalités implémentées (MVP) :**
 
-- Recherche par catégorie et zone géographique (commune/quartier de Dakar)
-- Fiche prestataire avec photo, description, services, contacts directs (WhatsApp, téléphone)
-- Inscription prestataire avec paiement par abonnement (Wave / Orange Money via PayDunya)
-- Dashboard prestataire (modifier profil, voir statistiques)
-- Système d'avis et de notation
-- Back-office admin (validation des comptes, gestion des abonnements)
+- Recherche par catégorie, zone géographique et mot-clé
+- Fiche prestataire avec description, services, contacts directs (WhatsApp, téléphone, réseaux sociaux)
+- Inscription prestataire en 2 étapes (compte + profil)
+- Dashboard prestataire (modifier profil, voir statistiques, gérer abonnement)
+- Système d'avis et de notation (soumission + validation admin)
+- Back-office admin (validation/suspension de comptes, gestion des catégories et zones, suivi des paiements)
+- Authentification JWT avec rôles (ROLE_ADMIN, ROLE_PRESTATAIRE)
+
+**Fonctionnalités prévues (V2) :**
+
+- Intégration paiement PayDunya (Wave + Orange Money)
+- Upload photo de profil
+- Profils mis en avant (upsell)
+- Application mobile React Native
+- Avis clients visibles publiquement après validation
 
 ---
 
@@ -51,36 +60,27 @@ Link Pro est une plateforme SaaS d'annuaire de prestataires locaux au Sénégal,
 | Frontend              | React (Create React App)           | 18.x    |
 | Styles                | Tailwind CSS                       | 3.x     |
 | State / Data fetching | TanStack React Query               | 5.x     |
+| Formulaires           | React Hook Form                    | 7.x     |
 | Routing               | React Router DOM                   | 6.x     |
-| Backend               | Symfony                            | 7.x     |
-| API                   | API Platform                       | 3.x     |
-| Authentification      | JWT (LexikJWTAuthenticationBundle) | —       |
-| Base de données       | MySQL                              | 8.x     |
-| Cache                 | Redis                              | 7.x     |
-| Paiement              | PayDunya (Wave + Orange Money)     | —       |
-| Géolocalisation       | Google Maps API                    | —       |
-| Stockage fichiers     | AWS S3 / Cloudinary                | —       |
-| Hébergement           | VPS OVH                            | —       |
-| Proxy / CDN           | Cloudflare                         | —       |
+| Notifications         | React Hot Toast                    | 2.x     |
+| Backend               | Symfony                            | 8.1.x   |
+| Authentification      | JWT (LexikJWTAuthenticationBundle) | 2.x     |
+| CORS                  | NelmioCorsBundle                   | 2.x     |
+| Base de données       | MySQL                              | 5.7+    |
+| Icônes                | Iconify (API SVG en ligne)         | —       |
+| Hébergement prévu     | VPS OVH                            | —       |
+
+> Redis, PayDunya, Google Maps API et le stockage fichiers (S3/Cloudinary) sont prévus en V2.
 
 ---
 
 ## Prérequis
 
-Avant de commencer, assurez-vous d'avoir installé :
-
 - **Node.js** >= 18.x et **npm** >= 9.x
 - **PHP** >= 8.2
 - **Composer** >= 2.x
 - **Symfony CLI** ([installation](https://symfony.com/download))
-- **MySQL** >= 8.x
-- **Redis** >= 7.x (optionnel en développement)
-
-Comptes externes nécessaires :
-
-- [PayDunya](https://paydunya.com) — clés API paiement
-- [Google Cloud Console](https://console.cloud.google.com) — clé Maps API
-- AWS S3 ou [Cloudinary](https://cloudinary.com) — stockage photos
+- **MySQL** >= 5.7
 
 ---
 
@@ -89,7 +89,7 @@ Comptes externes nécessaires :
 ### 1. Cloner le dépôt
 
 ```bash
-git clone https://github.com/lordflex01/linkpro.git
+git clone https://github.com/DIGI-DO/LinkPro.git
 cd linkpro
 ```
 
@@ -101,23 +101,27 @@ cd linkapi
 # Installer les dépendances PHP
 composer install
 
-# Copier et configurer les variables d'environnement
-cp .env.example .env
-# → Éditer .env avec vos valeurs (voir section Variables d'environnement)
+# Configurer les variables d'environnement
+cp .env .env.local
+# → Éditer .env.local avec vos valeurs (voir section Variables d'environnement)
 
 # Générer les clés JWT
 mkdir -p config/jwt
-openssl genrsa -out config/jwt/private.pem -aes256 4096
-openssl rsa -pubout -in config/jwt/private.pem -out config/jwt/public.pem
+openssl genpkey -out config/jwt/private.pem -aes256 -algorithm rsa -pkeyopt rsa_keygen_bits:4096
+openssl pkey -in config/jwt/private.pem -out config/jwt/public.pem -pubout
 
 # Créer la base de données et exécuter les migrations
 php bin/console doctrine:database:create
 php bin/console doctrine:migrations:migrate
 
-# (Optionnel) Charger les données de démonstration
-php bin/console doctrine:fixtures:load
+# Insérer les données de référence (catégories et zones)
+# Voir section Base de données ci-dessous
 
-# Démarrer le serveur de développement
+# Créer le compte admin
+php bin/console security:hash-password
+# Puis insérer en BDD avec le hash généré (voir section Base de données)
+
+# Démarrer le serveur
 symfony server:start
 ```
 
@@ -128,14 +132,13 @@ Le backend sera disponible sur `http://localhost:8000`.
 ```bash
 cd linkpro
 
-# Installer les dépendances Node
+# Installer les dépendances
 npm install
 
-# Copier et configurer les variables d'environnement
-cp .env.example .env.local
-# → Éditer .env.local avec vos valeurs
+# Configurer les variables d'environnement
+echo "REACT_APP_API_URL=http://localhost:8000/api" > .env.local
 
-# Démarrer le serveur de développement
+# Démarrer
 npm start
 ```
 
@@ -145,81 +148,106 @@ Le frontend sera disponible sur `http://localhost:3000`.
 
 ## Variables d'environnement
 
-### Backend — `linkapi/.env`
+### Backend — `linkapi/.env.local`
 
 ```env
-# Application
 APP_ENV=dev
 APP_SECRET=votre_secret_aleatoire_32_caracteres
 
-# Base de données
-DATABASE_URL="mysql://utilisateur:motdepasse@127.0.0.1:3306/linkpro?serverVersion=8.0"
+DATABASE_URL="mysql://utilisateur:motdepasse@127.0.0.1:3306/linkpro?serverVersion=5.7"
 
-# JWT
 JWT_SECRET_KEY=%kernel.project_dir%/config/jwt/private.pem
 JWT_PUBLIC_KEY=%kernel.project_dir%/config/jwt/public.pem
 JWT_PASSPHRASE=votre_passphrase_jwt
 
-# CORS (origine autorisée du frontend)
-CORS_ALLOW_ORIGIN=http://localhost:3000
-
-# PayDunya
-PAYDUNYA_MASTER_KEY=votre_master_key
-PAYDUNYA_PRIVATE_KEY=votre_private_key
-PAYDUNYA_TOKEN=votre_token
-PAYDUNYA_MODE=test
-
-# Google Maps
-GOOGLE_MAPS_API_KEY=votre_cle_google_maps
-
-# Stockage fichiers (choisir l'un ou l'autre)
-CLOUDINARY_URL=cloudinary://api_key:api_secret@cloud_name
-AWS_ACCESS_KEY_ID=votre_access_key
-AWS_SECRET_ACCESS_KEY=votre_secret_key
-AWS_BUCKET=linkpro-uploads
-AWS_REGION=eu-west-3
-
-# Redis (optionnel)
-REDIS_URL=redis://localhost:6379
+CORS_ALLOW_ORIGIN='^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?$'
 ```
 
 ### Frontend — `linkpro/.env.local`
 
 ```env
 REACT_APP_API_URL=http://localhost:8000/api
-REACT_APP_GOOGLE_MAPS_KEY=votre_cle_google_maps
-REACT_APP_APP_NAME=Link Pro
 ```
 
 ---
 
 ## Base de données
 
-### Schéma — entités principales
+### Entités principales
 
-| Entité        | Description                                   |
-| ------------- | --------------------------------------------- |
-| `user`        | Utilisateurs (admin, prestataire)             |
-| `prestataire` | Profil et informations du prestataire         |
-| `categorie`   | Catégories de métiers                         |
-| `zone`        | Communes et quartiers de Dakar                |
-| `abonnement`  | Abonnements mensuels des prestataires         |
-| `paiement`    | Historique des paiements (Wave, Orange Money) |
-| `avis`        | Notes et commentaires clients                 |
+| Entité        | Description                           |
+| ------------- | ------------------------------------- |
+| `user`        | Utilisateurs (admin, prestataire)     |
+| `prestataire` | Profil et informations du prestataire |
+| `categorie`   | Catégories de métiers                 |
+| `zone`        | Communes et quartiers de Dakar        |
+| `abonnement`  | Abonnements mensuels des prestataires |
+| `paiement`    | Historique des paiements              |
+| `avis`        | Notes et commentaires clients         |
+
+### Données de référence — catégories
+
+Les catégories utilisent des icônes SVG via l'API [Iconify](https://iconify.design) — pas de téléchargement nécessaire.
+
+```sql
+INSERT INTO categorie (nom, icone, slug) VALUES
+('Beauté & bien-être', 'https://api.iconify.design/tabler/sparkles.svg?color=%23E8622A', 'beaute-bien-etre'),
+('Bâtiment',           'https://api.iconify.design/tabler/building.svg?color=%23E8622A',  'batiment'),
+('Plomberie',          'https://api.iconify.design/tabler/tool.svg?color=%23E8622A',       'plomberie'),
+('Électricité',        'https://api.iconify.design/tabler/bolt.svg?color=%23E8622A',       'electricite'),
+('Artisanat',          'https://api.iconify.design/tabler/brush.svg?color=%23E8622A',      'artisanat'),
+('Maçonnerie',         'https://api.iconify.design/tabler/hammer.svg?color=%23E8622A',     'maconnerie');
+```
+
+### Données de référence — zones Dakar
+
+```sql
+INSERT INTO zone (nom, commune, latitude, longitude) VALUES
+('Plateau',              'Dakar-Plateau',        14.6937, -17.4441),
+('Médina',               'Médina',               14.6892, -17.4513),
+('Ouakam',               'Ouakam',               14.7197, -17.4878),
+('Yoff',                 'Yoff',                 14.7500, -17.4833),
+('Parcelles Assainies',  'Parcelles Assainies',  14.7731, -17.4486),
+('Pikine',               'Pikine',               14.7547, -17.3947),
+('Guédiawaye',           'Guédiawaye',           14.7783, -17.3956),
+('Grand-Dakar',          'Grand-Dakar',          14.7122, -17.4467),
+('Fann-Point E',         'Fann-Point E',         14.6978, -17.4706),
+('HLM',                  'HLM',                  14.7069, -17.4453);
+```
+
+### Créer le compte admin
+
+```bash
+# 1. Générer le hash du mot de passe
+php bin/console security:hash-password
+
+# 2. Insérer en base (remplacer $HASH par le hash généré)
+```
+
+```sql
+INSERT INTO user (email, username, prenom, nom, telephone, roles, password, created_at)
+VALUES (
+  'admin@linkpro.sn',
+  'admin@linkpro.sn',
+  'Admin',
+  'LinkPro',
+  '770000000',
+  '["ROLE_ADMIN"]',
+  '$HASH',
+  NOW()
+);
+```
 
 ### Commandes utiles
 
 ```bash
-# Créer une nouvelle migration après modification d'une entité
+# Générer une migration après modification d'une entité
 php bin/console doctrine:migrations:diff
-
-# Appliquer les migrations en attente
 php bin/console doctrine:migrations:migrate
 
-# Réinitialiser la base de données (développement uniquement)
+# Réinitialiser la BDD (dev uniquement)
 php bin/console doctrine:schema:drop --full-database --force
 php bin/console doctrine:migrations:migrate
-php bin/console doctrine:fixtures:load
 ```
 
 ---
@@ -230,54 +258,52 @@ Toutes les routes sont préfixées par `/api`.
 
 ### Authentification
 
-| Méthode | Route            | Auth | Description             |
-| ------- | ---------------- | ---- | ----------------------- |
-| `POST`  | `/auth/register` | ❌   | Inscription prestataire |
-| `POST`  | `/auth/login`    | ❌   | Connexion + token JWT   |
-| `GET`   | `/auth/me`       | ✅   | Profil connecté         |
+| Méthode | Route            | Auth | Description                       |
+| ------- | ---------------- | ---- | --------------------------------- |
+| `POST`  | `/auth/register` | ❌   | Créer un compte utilisateur       |
+| `POST`  | `/auth/login`    | ❌   | Connexion — retourne un token JWT |
+| `GET`   | `/auth/me`       | ✅   | Profil de l'utilisateur connecté  |
 
 ### Prestataires
 
-| Méthode | Route                | Auth | Description                                       |
-| ------- | -------------------- | ---- | ------------------------------------------------- |
-| `GET`   | `/prestataires`      | ❌   | Liste avec filtres (`?categorie=&zone=&q=&page=`) |
-| `GET`   | `/prestataires/{id}` | ❌   | Détail d'un prestataire                           |
-| `POST`  | `/prestataires`      | ✅   | Créer son profil                                  |
-| `PUT`   | `/prestataires/{id}` | ✅   | Modifier son profil                               |
-| `GET`   | `/prestataires/me`   | ✅   | Mon profil prestataire                            |
+| Méthode | Route                | Auth | Description                                                           |
+| ------- | -------------------- | ---- | --------------------------------------------------------------------- |
+| `GET`   | `/prestataires`      | ❌   | Recherche avec filtres (`?q=&categorie=&zone=&note_min=&sort=&page=`) |
+| `GET`   | `/prestataires/{id}` | ❌   | Fiche complète d'un prestataire                                       |
+| `GET`   | `/prestataires/me`   | ✅   | Mon profil prestataire                                                |
+| `POST`  | `/prestataires`      | ✅   | Créer mon profil prestataire                                          |
+| `PUT`   | `/prestataires/{id}` | ✅   | Modifier mon profil                                                   |
 
-### Catégories & Zones
+### Avis
+
+| Méthode | Route                     | Auth | Description                                  |
+| ------- | ------------------------- | ---- | -------------------------------------------- |
+| `GET`   | `/prestataires/{id}/avis` | ❌   | Avis validés d'un prestataire                |
+| `POST`  | `/prestataires/{id}/avis` | ❌   | Soumettre un avis (en attente de validation) |
+
+### Référentiel
 
 | Méthode | Route         | Auth | Description              |
 | ------- | ------------- | ---- | ------------------------ |
 | `GET`   | `/categories` | ❌   | Liste des catégories     |
-| `GET`   | `/zones`      | ❌   | Liste des zones/communes |
-
-### Abonnements & Paiements
-
-| Méthode | Route                      | Auth | Description                  |
-| ------- | -------------------------- | ---- | ---------------------------- |
-| `POST`  | `/abonnements/initier`     | ✅   | Initier un paiement PayDunya |
-| `POST`  | `/abonnements/webhook`     | ❌   | Callback PayDunya (IPN)      |
-| `GET`   | `/abonnements/{id}/statut` | ✅   | Statut d'un abonnement       |
-
-### Avis
-
-| Méthode | Route                     | Auth | Description           |
-| ------- | ------------------------- | ---- | --------------------- |
-| `GET`   | `/prestataires/{id}/avis` | ❌   | Avis d'un prestataire |
-| `POST`  | `/prestataires/{id}/avis` | ❌   | Déposer un avis       |
+| `GET`   | `/zones`      | ❌   | Liste des zones de Dakar |
 
 ### Admin
 
-| Méthode | Route                                | Auth     | Description                 |
-| ------- | ------------------------------------ | -------- | --------------------------- |
-| `GET`   | `/admin/prestataires`                | ✅ ADMIN | Liste tous les prestataires |
-| `PUT`   | `/admin/prestataires/{id}/valider`   | ✅ ADMIN | Valider un compte           |
-| `PUT`   | `/admin/prestataires/{id}/suspendre` | ✅ ADMIN | Suspendre un compte         |
-| `GET`   | `/admin/paiements`                   | ✅ ADMIN | Historique paiements        |
+| Méthode  | Route                                | Auth     | Description                   |
+| -------- | ------------------------------------ | -------- | ----------------------------- |
+| `GET`    | `/admin/prestataires`                | ✅ ADMIN | Liste avec filtre par statut  |
+| `PUT`    | `/admin/prestataires/{id}/valider`   | ✅ ADMIN | Valider un profil             |
+| `PUT`    | `/admin/prestataires/{id}/suspendre` | ✅ ADMIN | Suspendre un profil           |
+| `GET`    | `/admin/paiements`                   | ✅ ADMIN | Historique des paiements      |
+| `POST`   | `/admin/categories`                  | ✅ ADMIN | Créer une catégorie           |
+| `DELETE` | `/admin/categories/{id}`             | ✅ ADMIN | Supprimer une catégorie       |
+| `POST`   | `/admin/zones`                       | ✅ ADMIN | Créer une zone                |
+| `DELETE` | `/admin/zones/{id}`                  | ✅ ADMIN | Supprimer une zone            |
+| `GET`    | `/admin/avis`                        | ✅ ADMIN | Avis en attente de validation |
+| `PUT`    | `/admin/avis/{id}/valider`           | ✅ ADMIN | Valider un avis               |
 
-> Les routes marquées ✅ nécessitent un header `Authorization: Bearer {token}`.
+> Les routes ✅ nécessitent un header `Authorization: Bearer {token}`.
 
 ---
 
@@ -285,11 +311,9 @@ Toutes les routes sont préfixées par `/api`.
 
 ```
 linkpro/
-├── linkpro/
-│   ├── public/
-│   │   └── index.html
+├── linkpro/                          # Frontend React
 │   └── src/
-│       ├── components/
+│       ├── Components/
 │       │   ├── layout/
 │       │   │   ├── Navbar.jsx
 │       │   │   └── Footer.jsx
@@ -303,35 +327,29 @@ linkpro/
 │       │   │   ├── AvisSection.jsx
 │       │   │   └── ContactSidebar.jsx
 │       │   └── ui/
-│       │       ├── Spinner.jsx
-│       │       ├── Pagination.jsx
-│       │       ├── Badge.jsx
-│       │       ├── Stars.jsx
-│       │       └── Avatar.jsx
-│       ├── pages/
+│       │       └── index.jsx         # Spinner, Pagination, Badge, Stars, Avatar
+│       ├── Pages/
 │       │   ├── HomePage.jsx
 │       │   ├── SearchPage.jsx
 │       │   ├── PrestatairePage.jsx
 │       │   ├── LoginPage.jsx
-│       │   ├── RegisterPage.jsx
+│       │   ├── RegisterPage.jsx      # Inscription en 2 étapes
 │       │   ├── DashboardPage.jsx
 │       │   └── AdminPage.jsx
-│       ├── hooks/
+│       ├── Hooks/
 │       │   ├── usePrestataires.js
 │       │   ├── useAuth.js
 │       │   └── useGeolocation.js
-│       ├── services/
-│       │   └── api.js
-│       ├── context/
+│       ├── Services/
+│       │   └── api.js                # Client Axios centralisé
+│       ├── Context/
 │       │   └── AuthContext.jsx
 │       ├── utils/
 │       │   ├── formatters.js
 │       │   └── validators.js
-│       ├── App.jsx
-│       ├── index.js
-│       └── index.css
+│       └── App.js
 │
-└── linkapi/
+└── linkapi/                          # Backend Symfony
     ├── src/
     │   ├── Entity/
     │   │   ├── User.php
@@ -344,41 +362,19 @@ linkpro/
     │   ├── Controller/
     │   │   ├── AuthController.php
     │   │   ├── PrestataireController.php
-    │   │   ├── CategorieController.php
-    │   │   ├── ZoneController.php
-    │   │   ├── AbonnementController.php
-    │   │   ├── AvisController.php
+    │   │   ├── ReferentielController.php  # Catégories + Zones (lecture)
     │   │   └── AdminController.php
-    │   ├── Repository/
-    │   │   ├── PrestataireRepository.php
-    │   │   ├── AbonnementRepository.php
-    │   │   └── AvisRepository.php
-    │   ├── Service/
-    │   │   ├── PaiementService.php
-    │   │   ├── AbonnementService.php
-    │   │   ├── UploadService.php
-    │   │   └── SearchService.php
-    │   ├── DTO/
-    │   │   ├── PrestataireDTO.php
-    │   │   ├── RegisterDTO.php
-    │   │   └── AvisDTO.php
-    │   ├── Security/
-    │   │   ├── JwtAuthenticator.php
-    │   │   └── Voter/
-    │   │       └── PrestataireVoter.php
-    │   └── EventListener/
-    │       └── AbonnementExpirationListener.php
+    │   └── Repository/
+    │       ├── PrestataireRepository.php
+    │       ├── AvisRepository.php
+    │       └── ...
     ├── config/
-    │   ├── packages/
-    │   │   ├── security.yaml
-    │   │   ├── lexik_jwt.yaml
-    │   │   └── nelmio_cors.yaml
-    │   └── routes/
-    │       └── api.yaml
+    │   └── packages/
+    │       ├── security.yaml
+    │       ├── lexik_jwt.yaml
+    │       └── nelmio_cors.yaml
     ├── migrations/
-    ├── composer.json
-    ├── .env
-    └── .env.example
+    └── .env
 ```
 
 ---
@@ -388,56 +384,37 @@ linkpro/
 ### Git — branches
 
 ```
-main          → production uniquement
-develop       → branche de développement principale
-feature/xxx   → nouvelle fonctionnalité (ex: feature/search-filters)
-fix/xxx       → correction de bug (ex: fix/payment-webhook)
-hotfix/xxx    → correction urgente en production
+main        → production
+develop     → développement principal
+feature/xxx → nouvelle fonctionnalité
+fix/xxx     → correction de bug
+hotfix/xxx  → correction urgente en production
 ```
 
-### Git — messages de commit
+### Commits
 
 Format : `type(scope): description courte`
 
 ```bash
 feat(search): ajouter filtre par note minimale
-fix(auth): corriger expiration token JWT
-refactor(prestataire): extraire logique upload dans service
-docs(readme): mettre à jour section installation
-chore(deps): mettre à jour symfony vers 7.1
+fix(auth): corriger redirection admin après login
+refactor(prestataire): extraire logique de sérialisation
+docs(readme): mettre à jour routes API
 ```
 
-Types : `feat` `fix` `refactor` `docs` `test` `chore` `style`
+Types : `feat` `fix` `refactor` `docs` `test` `chore`
 
-### PHP (Symfony)
+### PHP
 
-- PSR-12 pour le style de code
-- Un service = une responsabilité
-- Toujours valider les données via DTO avant traitement
-- Les réponses API suivent le format :
+- PSR-12
+- Sérialisation JSON faite manuellement dans les controllers (pas d'API Platform)
+- Rôles gérés en string dans la réponse `/auth/me` : `"ROLE_ADMIN"`, `"ROLE_PRESTATAIRE"`, `"ROLE_USER"`
 
-```json
-{
-  "data": { ... },
-  "meta": { "page": 1, "total": 42, "totalPages": 5 }
-}
-```
+### JavaScript
 
-### JavaScript (React)
-
-- Composants fonctionnels uniquement (pas de classes)
-- Un fichier = un composant
-- Nommage : `PascalCase` pour les composants, `camelCase` pour les hooks et utilitaires
-- Toujours documenter les props avec PropTypes ou JSDoc
-- Préférer les hooks personnalisés à la logique inline dans les composants
-
----
-
-## Contribuer
-
-Ce projet est développé et maintenu par **DIGI&DO**. Les contributions extérieures ne sont pas ouvertes pour l'instant.
-
-Pour signaler un bug ou proposer une amélioration, ouvrez une [issue GitHub](https://github.com/lordflex01/linkpro/issues).
+- Composants fonctionnels React uniquement
+- Casse des dossiers : `PascalCase` pour `Components/`, `Pages/`, `Context/` — `camelCase` pour `utils/`
+- Imports depuis `../Services/api` (pas `../services/api` — attention à la casse)
 
 ---
 
